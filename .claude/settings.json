@@ -1,0 +1,58 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./ai-chatbot/.env)",
+      "Read(./ai-chatbot/.env.dev)",
+      "Read(./ai-chatbot/.env.prod)",
+      "Read(./ai-chatbot/config/dev.yaml)",
+      "Read(./ai-chatbot/config/product.yaml)",
+      "Read(./ai-chatbot/resource/**)",
+      "Read(./chatbot-v2/.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python E:/vihat/sources/omi-ai/.claude/hooks/block_secrets.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python E:/vihat/sources/omi-ai/.claude/hooks/block_dangerous_bash.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python E:/vihat/sources/omi-ai/.claude/hooks/v2_lint_on_edit.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python E:/vihat/sources/omi-ai/.claude/hooks/docs_sync_reminder.py",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
